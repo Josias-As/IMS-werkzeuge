@@ -1,7 +1,7 @@
 # CLAUDE.md – IMS-werkzeuge (IMS+ / DMS)
 
 > **Verbund (zuerst lesen):** Dieses Repo gehört zu Josias' Claude-Verbund. Wissenszentrale ist `Josias-As/Universal`.
-> Claude-Code-Sitzung → `Universal/claude-code/START.md`. claude.ai-Chat → `Universal/START_HIER.md`. Zweitkonto → `Universal/vorlagen/STARTPROMPT_ZWEITKONTO.md`.
+> Claude-Code-Sitzung → `Universal/claude-code/ANWEISUNG.md` (alle Repos verbinden), dann `START.md`. claude.ai-Chat → `Universal/START_HIER.md`. Zweitkonto → `Universal/vorlagen/STARTPROMPT_ZWEITKONTO.md`.
 > Fehlt `Universal` im Arbeitsordner: `add_repo` Josias-As/Universal (push) oder `git clone https://github.com/Josias-As/Universal.git`.
 > Vor jeder Fehlersuche `Universal/wissen/PROBLEME.md` lesen, nach jeder Lösung dort eintragen. Stand: `Universal/projekte/dms/STATUS.md`. Wer baut gerade: `Universal/register/CHATS.md`.
 

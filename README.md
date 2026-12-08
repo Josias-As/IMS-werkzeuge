@@ -1,5 +1,7 @@
 # IMS-werkzeuge
 
+> **Claude-Code-Sitzung ohne Projektanweisung?** Deine Anweisung steht in `Josias-As/Universal` → [`claude-code/ANWEISUNG.md`](https://github.com/Josias-As/Universal/blob/main/claude-code/ANWEISUNG.md). Zuerst alle fünf Repos verbinden: `Universal`, `Rundgang-DEV-More-App-reverse-engeneering`, `tischbuchung-app`, `lieferantenreklas-planung`, `IMS-werkzeuge` (alle unter `Josias-As`).
+
 Werkzeuge für IMS+ / DMS bei Technoform: Bauskripte für Power-Automate-Flows (Freigabe-Flow, KI-Prüfkern, Feedback-Flow), Prüfskripte für Flow-Definitionen und DMS-Word-Dateien, Kopf-/Fußzeilen-Werkzeuge.
 
 > **Für Claude:** Zuerst `CLAUDE.md` (Verbund-Block zu `Josias-As/Universal`). Stand: `Universal/projekte/dms/STATUS.md`. DMS-Probleme: `Universal/wissen/PROBLEME.md` und der DMS-Problemkatalog (Projekt-Doc `claude/ClaudeCode_BRIEFING_DMS-Flow_Problemkatalog_2026-12-07.md`).
