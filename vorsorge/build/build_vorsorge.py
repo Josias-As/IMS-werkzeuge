@@ -921,7 +921,7 @@ confirmed = seq([
     ("Condition_Ja", cond("@equals(%s, 'ja')" % ANS, {"Set_Zugesagt": g_merge(record_ja)},
                           {"Set_Abgelehnt": g_merge(record_nein)})),
     ("Response_Danke", resp(200, "<p><b>Vielen Dank, Ihre Antwort ist gespeichert.</b></p><p>@{if(equals(%s, 'ja'), "
-                                 "'Sie bekommen in Kürze eine Mail mit den Kontaktdaten des Betriebsarztes.', "
+                                 "'Sie bekommen am nächsten Werktag eine Mail mit den Kontaktdaten des Betriebsarztes.', "
                                  "'Wir haben vermerkt, dass Sie die Vorsorge nicht wahrnehmen möchten.')}</p><p>Sie können dieses Fenster schließen.</p>" % ANS)),
 ])
 ask = {"Response_Bestaetigen": resp(200, "<p>Guten Tag @{%s?['FirstName']} @{%s?['LastName']},</p><p>bitte bestätigen Sie Ihre "
