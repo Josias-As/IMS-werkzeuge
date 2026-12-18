@@ -950,7 +950,9 @@ PA["definition"]["actions"] = {
 PA["definition"]["actions"]["Response_Fehler"]["runAfter"] = {"Scope_Antwort": FAIL}
 trig = PA["definition"]["triggers"]["manual"]
 trig["inputs"] = {"triggerAuthenticationType": "All"}
-trig["runtimeConfiguration"] = {"concurrency": {"runs": 1}}
+# Keine Parallelitätsgrenze: beim Request-Trigger mit synchroner Response nicht erlaubt
+# (InvalidConcurrencyConfiguration, belegt beim Import am 18.12.2026)
+trig.pop("runtimeConfiguration", None)
 PA["displayName"] = "Vorsorge – Antwort"
 PA.pop("state", None)
 json.dump(dA, open(os.path.join(OUT, "antwort_definition.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
