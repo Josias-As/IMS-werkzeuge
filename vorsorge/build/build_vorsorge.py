@@ -919,12 +919,11 @@ confirmed = seq([
 ])
 ask = {"Response_Bestaetigen": resp(200, "<p>Guten Tag @{%s?['FirstName']} @{%s?['LastName']},</p><p>bitte bestätigen Sie Ihre "
                                          "Antwort zur Vorsorge <b>@{%s?['CaseNumber']}</b>:</p><p><b>@{%s}</b></p>"
-                                         "<form method=\"post\" action=\"@{%s}\"><input type=\"hidden\" name=\"confirm\" "
-                                         "value=\"1\"><button type=\"submit\" style=\"padding:12px 22px;font-size:16px;"
-                                         "background:#171496;color:#fff;border:0;border-radius:6px;cursor:pointer\">"
-                                         "Antwort bestätigen</button></form>" % (CASE, CASE, CASE, yes_no_text, CONFIRM_URL))}
-IS_CONFIRM = ("@and(equals(coalesce(%s?['s'], ''), '1'), contains(toLower(string(coalesce(triggerOutputs()?['headers']?['Content-Type'], ''))), "
-              "'application/x-www-form-urlencoded'))" % Q)
+                                         "<button type=\"button\" onclick=\"this.disabled=true;window.location.href='@{%s}'\" "
+                                         "style=\"padding:12px 22px;font-size:16px;background:#171496;color:#fff;border:0;"
+                                         "border-radius:6px;cursor:pointer\">Antwort bestätigen</button>"
+                                         "<noscript><p>Bitte JavaScript erlauben, um die Antwort zu bestätigen.</p></noscript>" % (CASE, CASE, CASE, yes_no_text, CONFIRM_URL))}
+IS_CONFIRM = "@equals(coalesce(%s?['s'], ''), '1')" % Q
 valid = seq([("Condition_Bestaetigt", cond(IS_CONFIRM, confirmed, ask))])
 invalid_html = ("<p>@{if(not(equals(outputs('Compose_Settings')?['Enabled'], true)), 'Die Antwort ist gerade nicht möglich. Bitte versuchen Sie es später erneut.', if(empty(%s), 'Dieser Link ist nicht mehr gültig. Haben Sie schon geantwortet, ist alles erledigt. Sonst verwenden Sie bitte "
                 "die Knöpfe in der neuesten Mail zur Vorsorge.', if(not(equals(%s?['Status'], 'Angebot gesendet')), 'Ihre Antwort liegt uns bereits vor. Vielen Dank.', "
@@ -949,7 +948,7 @@ PA["definition"]["actions"] = {
 }
 PA["definition"]["actions"]["Response_Fehler"]["runAfter"] = {"Scope_Antwort": FAIL}
 trig = PA["definition"]["triggers"]["manual"]
-trig["inputs"] = {"triggerAuthenticationType": "All"}
+trig["inputs"] = {"triggerAuthenticationType": "All", "method": "GET"}
 # Keine Parallelitätsgrenze: beim Request-Trigger mit synchroner Response nicht erlaubt
 # (InvalidConcurrencyConfiguration, belegt beim Import am 18.12.2026)
 trig.pop("runtimeConfiguration", None)
