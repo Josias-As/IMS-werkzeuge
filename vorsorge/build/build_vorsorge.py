@@ -225,7 +225,7 @@ A["Select_Managers"] = lookup_map("@body('Get_Managers')?['value']", "Title",
                                   esc("concat(coalesce(item()?['ManagerName'], ''), ' ', coalesce(item()?['ManagerMail'], ''))"))
 A["Compose_Managers"] = compose(obj_of("Select_Managers"))
 A["Set_variable_varAdmin"] = {"type": "SetVariable", "runAfter": {},
-                              "inputs": {"name": "varAdmin", "value": "@{if(empty(%s), variables('varAdmin'), %s)}"
+                              "inputs": {"name": "varAdmin", "value": "@{if(empty(%s), 'josias.assefaw@technoform.com', %s)}"
                                          % ("outputs('Compose_Cfg')?['admin']", "outputs('Compose_Cfg')?['admin']")}}
 KOPF = seq(list(A.items()))
 A = dict(INITS)
