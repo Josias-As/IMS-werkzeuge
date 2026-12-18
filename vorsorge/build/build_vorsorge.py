@@ -374,8 +374,15 @@ miss_acts = seq([
                     "Status": "Nicht im Export", "PeopleAction": "Fehlt im Export prüfen",
                     "History": "=%s?['Status']" % MI})}))])))]))),
 ])
-recycle = foreach("@body('Filter_Import_xlsx')", {
-    "Recycle_Import_File": F.http("POST", L("Import") + "/items(@{items('Apply_to_each_Import_File')?['Id']})/recycle()")})
+# Excel Online hält nach dem Script eine Sperre (423) auf der Datei: ein Versuch, keine Wiederholungen, Fehler nur melden
+_rec = F.http("POST", L("Import") + "/items(@{items('Apply_to_each_Import_File')?['Id']})/recycle()")
+_rec["inputs"]["retryPolicy"] = {"type": "none"}
+recycle = foreach("@body('Filter_Import_xlsx')", seq([
+    ("Recycle_Import_File", _rec),
+    ("Append_Digest_Recycle_spaeter", digest("Import", "@{concat('Die Exportdatei ', items('Apply_to_each_Import_File')?['FileLeafRef'], "
+                                                       "' ist noch von Excel gesperrt und wird morgen gelöscht (das erneute Einlesen ändert nichts).')}"),
+     ["Failed", "TimedOut"]),
+]))
 ok_acts = seq([
     ("Get_Cases_All", F.http("GET", L("Cases") + "/items?$select=Id,Title,Status,Email,ExamCode,CertificateFileId,CaseNumber,History&$top=5000")),
     ("Apply_to_each_Row", foreach("@%s?['rows']" % RES, row_acts)),
