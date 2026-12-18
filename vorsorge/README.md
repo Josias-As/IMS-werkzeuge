@@ -7,8 +7,14 @@
 | Pfad | Inhalt |
 |---|---|
 | `office-script/VorsorgeImport.ts` | Office Script, liest den Personio-Export (.xlsx) und liefert JSON an den Flow „Vorsorge – Täglich“ |
-| `build/` | Bauskript für die Importpakete (folgt) |
-| `sharepoint/` | Konsolen-Scripts für Spalten/Listen auf `/sites/Betriebsarzt1` (folgt) |
+| `ANLEITUNG_Einrichtung_v1.md` | Einrichtung, Testplan, Prüfbefunde, offene Punkte – **hier anfangen** |
+| `build/build_vorsorge.py` | baut beide Importpakete aus den exportierten Vorlage-Flows (`VS Vorlage Taeglich`, `VS Vorlage Antwort`) |
+| `pakete/` | `Vorsorge_Taeglich_v1.zip`, `Vorsorge_Antwort_v1.zip` (Stand 18.12.2026, unabhängig geprüft, noch nicht im Tenant getestet) |
+| `sharepoint/schema_v3.js` | Konsolen-Script: Spalten, Liste Managers, Indizes, Settings, Vorlage INTENSIVE_OFFER |
+| `test/Testexport_Vorsorge.xlsx` | Testexport mit 12 **erfundenen** Personen (Stichtag 21.12.2026) |
+| `tools/` | statische Prüfer für Flow-Definitionen (Kopie aus dem claude.ai-Projekt) |
+
+Neu bauen: `python3 -I build/build_vorsorge.py <Vorlage_Taeglich.zip> <Vorlage_Antwort.zip> <Zielordner>`, danach `tools/validate_flow.py` und `tools/expr_parser.py` auf beide `*_definition.json`.
 
 Site: `https://technoformgroup.sharepoint.com/sites/Betriebsarzt1`
 Konzept und Entscheidungen: claude.ai-Projekt „Technoform Share Point“, `claude/POSTAUSGANG/Entscheidungen_Vorsorge_v3_2026-12-15.md`; Übersicht für Kollegen: Artifact „Vorsorge-System: Aufbau“.

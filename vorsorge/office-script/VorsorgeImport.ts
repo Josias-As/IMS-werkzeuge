@@ -53,6 +53,8 @@ interface Result {
   messages: string[];
   skippedInactive: number;
   skippedBeyondCutoff: number;
+  allKeys: string[];      // alle Schlüssel im Export (auch nach dem Stichtag), für den Abgleich
+  allPairs: string[];     // alle Kombinationen "email|examCode" im Export
 }
 
 function main(workbook: ExcelScript.Workbook, configJson: string): string {
@@ -61,7 +63,7 @@ function main(workbook: ExcelScript.Workbook, configJson: string): string {
   const used = ws.getUsedRange(true);
   const res: Result = {
     ok: true, sheet: ws.getName(), cutoff: "", rowsRead: 0, rows: [], messages: [],
-    skippedInactive: 0, skippedBeyondCutoff: 0
+    skippedInactive: 0, skippedBeyondCutoff: 0, allKeys: [], allPairs: []
   };
   if (!used) {
     res.ok = false;
@@ -99,8 +101,14 @@ function processValues(values: (string | number | boolean)[][], cfg: Config, res
     }
     if (h.toLowerCase().indexOf("angeboten") >= 0) { ex.offeredCol = i; } else { ex.validCol = i; }
   });
-  exams.filter(x => x.validCol < 0 && x.offeredCol < 0)
-    .forEach(x => res.messages.push(`Keine Spalte im Export für ${x.exam.gcode} (${x.exam.title}).`));
+  const missingCols = exams.filter(x => x.validCol < 0 && x.offeredCol < 0);
+  missingCols.forEach(x => res.messages.push(`Keine Spalte im Export für ${x.exam.gcode} (${x.exam.title}).`));
+  if (missingCols.some(x => x.exam.active)) {
+    res.ok = false;
+    res.messages.push("Import abgebrochen: Für eine aktive Untersuchung fehlt die Spalte. Wurde der Export geändert? Nichts wurde verändert.");
+    return res;
+  }
+  const seen = new Set<string>();
 
   for (let r = 1; r < values.length; r++) {
     const row = values[r];
@@ -121,14 +129,22 @@ function processValues(values: (string | number | boolean)[][], cfg: Config, res
       const rawValid = ex.validCol >= 0 ? String(row[ex.validCol]).trim() : "";
       const rawOffered = ex.offeredCol >= 0 ? String(row[ex.offeredCol]).trim() : "";
       if (rawValid === "" && rawOffered === "") { continue; }
+      const key = [email, ex.exam.title, validUntil || "-", offered || "-"].join("|");
+      res.allKeys.push(key);
+      res.allPairs.push(email + "|" + ex.exam.title);
       if (!ex.exam.active) { res.skippedInactive++; continue; }
+      if (seen.has(key)) { res.messages.push(`Doppelte Zeile übersprungen: Zeile ${r + 1}, ${ex.exam.title}`); continue; }
+      seen.add(key);
       const notes: string[] = [];
       if (mailProblem !== "") { notes.push(mailProblem); }
       if (rawValid !== "" && validUntil === "") { notes.push(`"gültig bis" ist kein Datum: ${rawValid}`); }
       if (rawOffered !== "" && offered === "") { notes.push(`"zuletzt angeboten" ist kein Datum: ${rawOffered}`); }
       if (offered !== "" && offered > today) { notes.push(`"zuletzt angeboten" liegt in der Zukunft (${offered})`); }
       let due = validUntil;
-      if (due === "" && offered !== "") { due = addMonths(offered, ex.exam.intervalMonths); }
+      if (offered !== "" && offered <= today) {
+        const byOffer = addMonths(offered, ex.exam.intervalMonths);
+        if (due === "" || byOffer > due) { due = byOffer; }
+      }
       if (due === "" && notes.length === 0) { notes.push("Keine Fälligkeit ableitbar"); }
       if (due !== "" && due > res.cutoff) {
         res.skippedBeyondCutoff++;
@@ -140,10 +156,10 @@ function processValues(values: (string | number | boolean)[][], cfg: Config, res
       const rule = findRule(cfg.rules, ex.exam.title, person.department);
       let status = "Neu";
       if (notes.length > 0) { status = "Datenfehler"; }
-      else if (!rule) { status = "Regel fehlt"; }
+      else if (!rule || (rule.type !== "Pflicht" && rule.type !== "Angebot")) { status = "Regel fehlt"; }
       else if (due < today) { status = "Altfall"; }
       res.rows.push({
-        key: [email, ex.exam.title, validUntil || "-", offered || "-"].join("|"),
+        key: key,
         email: email,
         firstName: person.firstName,
         lastName: person.lastName,
